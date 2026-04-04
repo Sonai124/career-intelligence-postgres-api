@@ -2,7 +2,7 @@
 
 A production-style SQL portfolio project that upgrades a resume analyzer into a **PostgreSQL-backed job intelligence platform** for technical and scientific careers.
 
-This version is intentionally aligned to a profile that spans:
+This version is intentionally aligned to some of my projects in the following domains:
 
 - quantum networking and scheduling
 - experiment automation and benchmarking
@@ -10,7 +10,7 @@ This version is intentionally aligned to a profile that spans:
 - FastAPI, Docker, Linux, CI/CD
 - ML/NLP-assisted application tooling
 
-Instead of stopping at notebook-style similarity scoring, this repo models a complete data product:
+This repository tries to model a full data product rather than just notebook-style similarity scoring:
 
 - **PostgreSQL** as the system of record
 - **Alembic** migrations for schema evolution
@@ -213,36 +213,7 @@ FROM analytics.mv_role_family_fit
 ORDER BY avg_score DESC;
 ```
 
-## What makes this portfolio-ready
-
-This is intentionally designed to show the kinds of things employers look for:
-
-- relational schema design
-- constraints and indexing
-- repeatable ingestion
-- SQL views and analytics modeling
-- API design
-- Dockerized development workflow
-- testable business logic
-- versioned matching history
-
-## Suggested GitHub presentation
-
-Use a repo title like:
-
-- `career-intelligence-postgres-api`
-- `deeptech-job-intelligence-platform`
-- `scientific-role-intelligence`
-
-Recommended README additions once you run it locally:
-
-- screenshot of FastAPI docs
-- screenshot of dashboard
-- one ER diagram image
-- one “top missing skills” result screenshot
-
 ## Notes
 
-- Sample data is synthetic but shaped around real technical/scientific hiring workflows.
 - The scoring logic is explainable and intentionally transparent.
 - The SQL model is stronger than a single-script ML demo because it preserves history and supports reporting.
