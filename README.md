@@ -2,7 +2,7 @@
 
 A production-style SQL portfolio project that upgrades a resume analyzer into a **PostgreSQL-backed job intelligence platform** for technical and scientific careers.
 
-This version is intentionally aligned to some of my projects in the following domains:
+This version is alligned with my other projects in the following domains:
 
 - quantum networking and scheduling
 - experiment automation and benchmarking
@@ -10,7 +10,7 @@ This version is intentionally aligned to some of my projects in the following do
 - FastAPI, Docker, Linux, CI/CD
 - ML/NLP-assisted application tooling
 
-This repository tries to model a full data product rather than just notebook-style similarity scoring:
+Instead of stopping at notebook-style similarity scoring, this repo models a complete data product:
 
 - **PostgreSQL** as the system of record
 - **Alembic** migrations for schema evolution
@@ -23,7 +23,7 @@ This repository tries to model a full data product rather than just notebook-sty
 
 ## Why this project exists
 
-A lot of “SQL projects” are just isolated queries. This repo is deliberately structured like production software:
+Some of the features are as follows,
 
 1. raw documents are ingested
 2. data is normalized into relational tables
@@ -212,6 +212,7 @@ SELECT role_family_slug, avg_score, jobs_evaluated
 FROM analytics.mv_role_family_fit
 ORDER BY avg_score DESC;
 ```
+
 
 ## Notes
 

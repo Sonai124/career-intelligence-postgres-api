@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models import JobMatch, JobPosting, JobSkillRequirement, MatchRun, MatchSkillGap, ResumeVersion, ResumeSkillMention, Skill
+from app.services.embeddings import SentenceTransformerEmbedder
 from app.services.scoring import score_job_match
 
 
@@ -22,7 +23,16 @@ def run_match_for_resume(db: Session, resume_version_id: int) -> MatchRun:
     ).scalars().all()
     resume_skills = list(resume_skill_rows)
 
-    match_run = MatchRun(resume_version_id=resume_version_id, scoring_version="v1", notes="API-triggered run")
+    semantic_embedder = SentenceTransformerEmbedder()
+    scoring_version = "v2-semantic" if semantic_embedder.is_available else "v1-heuristic"
+    notes = "API-triggered run"
+    if semantic_embedder.is_enabled:
+        if semantic_embedder.is_available:
+            notes += f"; semantic model={semantic_embedder.model_name}"
+        elif semantic_embedder.load_error:
+            notes += f"; semantic fallback reason={semantic_embedder.load_error}"
+
+    match_run = MatchRun(resume_version_id=resume_version_id, scoring_version=scoring_version, notes=notes)
     db.add(match_run)
     db.flush()
 
@@ -36,6 +46,11 @@ def run_match_for_resume(db: Session, resume_version_id: int) -> MatchRun:
         ).all()
         job_skills = [row.slug for row in job_skill_rows]
 
+        semantic_similarity = semantic_embedder.similarity(
+            resume.raw_text,
+            f"{job.title}\n{job.description}",
+        )
+
         score = score_job_match(
             resume_text=resume.raw_text,
             resume_skills=resume_skills,
@@ -43,6 +58,7 @@ def run_match_for_resume(db: Session, resume_version_id: int) -> MatchRun:
             job_skills=job_skills,
             role_family_slug=job.role_family.slug,
             title=job.title,
+            semantic_similarity=semantic_similarity,
         )
 
         match = JobMatch(
@@ -58,6 +74,8 @@ def run_match_for_resume(db: Session, resume_version_id: int) -> MatchRun:
                 {
                     "matched_skills": score.matched_skills,
                     "missing_skills": score.missing_skills,
+                    "semantic_similarity": score.semantic_similarity,
+                    "semantic_model": semantic_embedder.model_name if semantic_similarity is not None else None,
                     "explanation": score.explanation,
                 }
             ),

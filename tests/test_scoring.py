@@ -26,3 +26,26 @@ def test_score_job_match_exposes_missing_skills():
     )
     assert "docker" in score.missing_skills
     assert "sql" in score.missing_skills
+
+
+def test_score_job_match_uses_semantic_similarity_when_available():
+    baseline = score_job_match(
+        resume_text="Built experiment automation for quantum networking research.",
+        resume_skills=["python", "experiment-automation"],
+        job_text="Develop backend services for scientific data products.",
+        job_skills=["python", "fastapi"],
+        role_family_slug="backend-data",
+        title="Scientific Software Engineer",
+    )
+    semantic = score_job_match(
+        resume_text="Built experiment automation for quantum networking research.",
+        resume_skills=["python", "experiment-automation"],
+        job_text="Develop backend services for scientific data products.",
+        job_skills=["python", "fastapi"],
+        role_family_slug="backend-data",
+        title="Scientific Software Engineer",
+        semantic_similarity=0.92,
+    )
+    assert semantic.score > baseline.score
+    assert semantic.semantic_similarity == 92.0
+    assert "semantic similarity" in semantic.explanation

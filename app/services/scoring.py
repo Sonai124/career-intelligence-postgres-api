@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Iterable
+from typing import Iterable, Optional
 
 from app.services.text_utils import token_counts, tokenize
 
@@ -14,6 +14,7 @@ class JobScore:
     keyword_overlap: float
     title_alignment: float
     domain_bonus: float
+    semantic_similarity: float
     explanation: str
 
 
@@ -34,6 +35,12 @@ def _overlap_ratio(left: Iterable[str], right: Iterable[str]) -> float:
     return len(left_set & right_set) / len(right_set)
 
 
+def _clamp_probability(value: Optional[float]) -> float:
+    if value is None:
+        return 0.0
+    return max(0.0, min(value, 1.0))
+
+
 def score_job_match(
     *,
     resume_text: str,
@@ -42,6 +49,7 @@ def score_job_match(
     job_skills: list[str],
     role_family_slug: str,
     title: str,
+    semantic_similarity: Optional[float] = None,
 ) -> JobScore:
     matched = sorted(set(resume_skills) & set(job_skills))
     missing = sorted(set(job_skills) - set(resume_skills))
@@ -57,22 +65,38 @@ def score_job_match(
     domain_bonus = _overlap_ratio(tokenize(resume_text), domain_targets)
 
     evidence_bonus = 1.0 if {"docker", "python"} & set(resume_skills) else 0.0
+    semantic_component = _clamp_probability(semantic_similarity)
 
-    final_score = (
-        skill_component * 55
-        + keyword_component * 20
-        + title_alignment * 10
-        + domain_bonus * 10
-        + evidence_bonus * 5
-    )
+    if semantic_similarity is None:
+        final_score = (
+            skill_component * 55
+            + keyword_component * 20
+            + title_alignment * 10
+            + domain_bonus * 10
+            + evidence_bonus * 5
+        )
+    else:
+        final_score = (
+            skill_component * 40
+            + keyword_component * 15
+            + title_alignment * 10
+            + domain_bonus * 10
+            + evidence_bonus * 5
+            + semantic_component * 20
+        )
+
     final_score = round(min(final_score, 100.0), 2)
 
-    explanation = (
-        f"Matched {len(matched)} of {len(set(job_skills)) or 0} job skills; "
-        f"keyword overlap={keyword_component:.2f}, "
-        f"title alignment={title_alignment:.2f}, "
-        f"domain bonus={domain_bonus:.2f}."
-    )
+    explanation_parts = [
+        f"Matched {len(matched)} of {len(set(job_skills)) or 0} job skills",
+        f"keyword overlap={keyword_component:.2f}",
+        f"title alignment={title_alignment:.2f}",
+        f"domain bonus={domain_bonus:.2f}",
+    ]
+    if semantic_similarity is not None:
+        explanation_parts.append(f"semantic similarity={semantic_component:.2f}")
+
+    explanation = "; ".join(explanation_parts) + "."
 
     return JobScore(
         score=final_score,
@@ -81,5 +105,6 @@ def score_job_match(
         keyword_overlap=round(keyword_component * 100, 2),
         title_alignment=round(title_alignment * 100, 2),
         domain_bonus=round(domain_bonus * 100, 2),
+        semantic_similarity=round(semantic_component * 100, 2),
         explanation=explanation,
     )

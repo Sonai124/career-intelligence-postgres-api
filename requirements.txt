@@ -9,3 +9,4 @@ SQLAlchemy==2.0.34
 streamlit==1.38.0
 uvicorn[standard]==0.30.6
 pytest==8.3.2
+sentence-transformers==5.3.0
